@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaque de bœuf, citron et fines herbes | Lemon-Herb Beef &amp; Potato Bake</title>
+<style>
+  :root {
+    --bg: #fbf6ee;
+    --card: #ffffff;
+    --ink: #2f2418;
+    --muted: #7a6a58;
+    --accent: #5f7a24;
+    --accent-soft: #e9eed6;
+    --line: #eadfce;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .back:hover { text-decoration: underline; }
+  .lang { display: inline-flex; background: var(--accent-soft); border-radius: 999px; padding: 4px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--accent);
+    font-weight: 600; font-size: 0.95rem; padding: 6px 16px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .lang button.on { background: var(--accent); color: #fff; }
+
+  header { text-align: center; padding: 8px 0 20px; }
+  header .emoji { font-size: 2.6rem; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.1rem; margin: 4px 0 2px; letter-spacing: 0.3px;
+  }
+  .subtitle { color: var(--muted); font-style: italic; margin: 0; }
+
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 22px; }
+  .meta div {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 12px 8px; text-align: center;
+  }
+  .meta .k { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .meta .v { font-weight: 700; font-size: 1.05rem; }
+
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px;
+  }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--accent); margin: 0 0 12px; font-size: 1.35rem;
+  }
+
+  .scaler {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; background: var(--accent-soft);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .scaler label { font-weight: 600; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper button {
+    width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: var(--accent); color: #fff; font-size: 1.3rem; cursor: pointer; line-height: 1;
+  }
+  .stepper input {
+    width: 56px; text-align: center; font-size: 1.1rem; font-weight: 700;
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px;
+    background: #fff; color: var(--ink);
+  }
+  .reset { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.9rem; }
+
+  ul.ing { list-style: none; margin: 0; padding: 0; }
+  ul.ing li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 9px 0; border-bottom: 1px dashed var(--line);
+  }
+  ul.ing li:last-child { border-bottom: 0; }
+  ul.ing li.opt { color: var(--muted); }
+  .qty { font-weight: 700; white-space: nowrap; text-align: right; }
+  .metric { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps > li {
+    counter-increment: s; position: relative;
+    padding: 6px 0 12px 46px; min-height: 36px;
+  }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-title { font-weight: 700; display: block; }
+  ul.sub { margin: 4px 0 0; padding-left: 18px; }
+  ul.sub li { margin: 3px 0; }
+  .tip {
+    margin-top: 6px; background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 6px 10px; border-radius: 6px; font-size: 0.93rem;
+  }
+
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .macros div { text-align: center; background: var(--bg); border-radius: 10px; padding: 10px 4px; }
+  .macros .v { display: block; font-weight: 700; font-size: 1.15rem; }
+  .macros .k { font-size: 0.8rem; color: var(--muted); }
+  .note { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.7rem; }
+    .macros { grid-template-columns: repeat(2, 1fr); }
+    .meta .v { font-size: 0.95rem; }
+  }
+  @media print {
+    body { background: #fff; }
+    .topbar, .scaler button, .reset { display: none; }
+    section, .meta div { border-color: #ccc; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="index.html" data-fr="← Toutes les recettes" data-en="← All recipes"></a>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="emoji">🍋</div>
+    <h1 data-fr="Plaque de bœuf, citron et fines herbes" data-en="Savory Lemon-Herb Beef &amp; Potato Bake"></h1>
+    <p class="subtitle" data-fr="Une seule plaque, sans poivrons, plein de saveur" data-en="One pan, no peppers, big flavor"></p>
+  </header>
+
+  <div class="meta">
+    <div><span class="k" data-fr="Portions" data-en="Servings"></span><span class="v" id="metaServ">4</span></div>
+    <div><span class="k" data-fr="Cuisson" data-en="Cook"></span><span class="v">35–40 min</span></div>
+    <div><span class="k" data-fr="Four" data-en="Oven"></span><span class="v">220°C / 425°F</span></div>
+  </div>
+
+  <section>
+    <h2 data-fr="Ingrédients" data-en="Ingredients"></h2>
+    <div class="scaler">
+      <label for="serv" data-fr="Nombre de portions" data-en="Number of servings"></label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="-">−</button>
+        <input id="serv" type="number" min="1" max="99" value="4" inputmode="numeric">
+        <button type="button" id="plus" aria-label="+">+</button>
+      </div>
+      <button type="button" class="reset" id="reset" data-fr="Recette de base (4)" data-en="Base recipe (4)"></button>
+    </div>
+    <ul class="ing" id="ingList"></ul>
+    <p class="note" data-fr="4 portions est une estimation, la recette originale ne le précise pas." data-en="4 servings is an estimate; the original recipe doesn't say."></p>
+  </section>
+
+  <section>
+    <h2 data-fr="Préparation" data-en="Directions"></h2>
+    <ol class="steps">
+      <li>
+        <span class="step-title" data-fr="Rôtir les pommes de terre" data-en="Roast the potatoes"></span>
+        <ul class="sub">
+          <li data-fr="Préchauffer le four à 220°C (425°F)." data-en="Heat the oven to 425°F (220°C)."></li>
+          <li data-fr="Mélanger les pommes de terre avec le sel, le paprika fumé et un tout petit filet d'huile." data-en="Toss the potatoes with salt, smoked paprika and a tiny drizzle of oil."></li>
+          <li data-fr="Rôtir 15 minutes, jusqu'à ce qu'elles commencent à dorer." data-en="Roast 15 minutes, until they start to brown."></li>
+        </ul>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Préparer la base au citron" data-en="Make the lemon flavor base"></span>
+        <span data-fr="Dans un petit bol, fouetter la pâte de tomate, la poudre d'ail, la poudre d'oignon, le thym ou l'origan, le zeste et le jus de citron, et le bouillon. Ça devient un glaçage vif et savoureux qui enrobe tout." data-en="In a small bowl, whisk the tomato paste, garlic powder, onion powder, thyme or oregano, lemon zest and juice, and the broth. This becomes a bright, savory glaze that coats everything."></span>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Ajouter le bœuf et les oignons" data-en="Add the beef and onions"></span>
+        <ul class="sub">
+          <li data-fr="Sortir la plaque du four." data-en="Pull the pan out."></li>
+          <li data-fr="Répartir les oignons émincés sur les pommes de terre (et l'ail, si utilisé)." data-en="Scatter the sliced onions over the potatoes (and the garlic, if using)."></li>
+          <li data-fr="Émietter le bœuf haché cru par-dessus." data-en="Crumble the raw ground beef on top."></li>
+          <li data-fr="Verser le mélange citron et fines herbes uniformément sur le tout." data-en="Pour the lemon-herb mixture evenly over everything."></li>
+        </ul>
+        <div class="tip" data-fr="Ne pas mélanger : laisser rôtir en couches pour que les saveurs se développent." data-en="Don't stir: let it roast in layers so the flavors build."></div>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Rôtir" data-en="Roast"></span>
+        <ul class="sub">
+          <li data-fr="Remettre au four 20 à 25 minutes." data-en="Return to the oven for 20 to 25 minutes."></li>
+          <li data-fr="À mi-cuisson, défaire le bœuf et remuer doucement." data-en="Halfway through, break up the beef and toss gently."></li>
+          <li data-fr="On veut des pommes de terre croustillantes sur les bords et des oignons caramélisés." data-en="You want crispy potato edges and caramelized onions."></li>
+        </ul>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Finir" data-en="Finish"></span>
+        <ul class="sub">
+          <li data-fr="Goûter et rectifier le sel." data-en="Taste and adjust the salt."></li>
+          <li data-fr="Presser le reste du citron sur le dessus." data-en="Squeeze the remaining lemon over the top."></li>
+          <li data-fr="Ajouter des fines herbes fraîches ou une cuillerée de yogourt grec pour plus de fraîcheur." data-en="Add fresh herbs or a spoonful of Greek yogurt for brightness."></li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 data-fr="Valeurs nutritives (par portion)" data-en="Nutrition (per serving)"></h2>
+    <div class="macros">
+      <div><span class="v">~325</span><span class="k">kcal</span></div>
+      <div><span class="v">26 g</span><span class="k" data-fr="Protéines" data-en="Protein"></span></div>
+      <div><span class="v">26 g</span><span class="k" data-fr="Glucides" data-en="Carbs"></span></div>
+      <div><span class="v">13 g</span><span class="k" data-fr="Lipides" data-en="Fat"></span></div>
+    </div>
+    <p class="note" data-fr="Valeurs estimées pour 4 portions avec du bœuf haché maigre (90/10) et 1 c. à thé d'huile, sans garnitures facultatives." data-en="Estimated for 4 servings with lean (90/10) ground beef and 1 tsp oil, without optional toppings."></p>
+  </section>
+
+</div>
+
+<script>
+  const BASE = 4;
+
+  // p = amount per base; to = upper bound; u = unit; s/su = secondary; opt = optional; noQty = shown as text
+  const ING = [
+    { name: { fr: "Bœuf haché maigre", en: "Lean ground beef" }, p: 1, u: "lb", s: 450, su: "g" },
+    { name: { fr: "Petites pommes de terre, en dés ou en quartiers", en: "Small potatoes, diced or quartered" }, p: 1, u: "lb", s: 450, su: "g" },
+    { name: { fr: "Oignon, émincé", en: "Onion, sliced" }, p: 1, u: "onion" },
+    { name: { fr: "Ail (facultatif)", en: "Garlic (optional)" }, p: 2, to: 3, u: "clove" },
+    { name: { fr: "Zeste de citron", en: "Lemon zest" }, p: 1, u: "lemon" },
+    { name: { fr: "Jus de citron (garder l'autre moitié pour servir)", en: "Lemon juice (save the other half for serving)" }, p: 0.5, u: "lemon" },
+    { name: { fr: "Pâte de tomate", en: "Tomato paste" }, p: 1, u: "tbsp" },
+    { name: { fr: "Paprika fumé", en: "Smoked paprika" }, p: 1, u: "tsp" },
+    { name: { fr: "Poudre d'ail", en: "Garlic powder" }, p: 1, u: "tsp" },
+    { name: { fr: "Poudre d'oignon", en: "Onion powder" }, p: 1, u: "tsp" },
+    { name: { fr: "Thym ou origan séché", en: "Dried thyme or oregano" }, p: 0.5, u: "tsp" },
+    { name: { fr: "Bouillon de bœuf (ou eau + bouillon en cube)", en: "Beef broth (or water + bouillon)" }, p: 0.5, u: "cup", s: 125, su: "ml" },
+    { name: { fr: "Sel", en: "Salt" }, noQty: { fr: "au goût", en: "to taste" } },
+    { name: { fr: "Huile", en: "Oil" }, noQty: { fr: "un petit filet", en: "a tiny drizzle" } },
+    { name: { fr: "Persil frais ou oignon vert", en: "Fresh parsley or green onion" }, noQty: { fr: "facultatif", en: "optional" }, opt: true },
+    { name: { fr: "Yogourt grec", en: "Greek yogurt" }, noQty: { fr: "facultatif", en: "optional" }, opt: true }
+  ];
+
+  const UNITS = {
+    lb:    { fr: ["lb", "lb"],                 en: ["lb", "lb"] },
+    cup:   { fr: ["tasse", "tasses"],          en: ["cup", "cups"] },
+    tbsp:  { fr: ["c. à soupe", "c. à soupe"], en: ["tbsp", "tbsp"] },
+    tsp:   { fr: ["c. à thé", "c. à thé"],     en: ["tsp", "tsp"] },
+    clove: { fr: ["gousse", "gousses"],        en: ["clove", "cloves"] },
+    lemon: { fr: ["citron", "citrons"],        en: ["lemon", "lemons"] },
+    onion: { fr: ["gros", "gros"],             en: ["large", "large"] }
+  };
+
+  const FRACS = [[0,""],[1/8,"⅛"],[1/4,"¼"],[1/3,"⅓"],[1/2,"½"],[2/3,"⅔"],[3/4,"¾"],[1,""]];
+
+  function frac(x) {
+    let whole = Math.floor(x), rest = x - whole, best = FRACS[0];
+    for (const f of FRACS) if (Math.abs(rest - f[0]) < Math.abs(rest - best[0])) best = f;
+    if (best[0] === 1) { whole += 1; best = FRACS[0]; }
+    if (whole === 0 && best[1] === "") return "⅛";
+    return (whole ? whole + (best[1] ? " " : "") : "") + best[1];
+  }
+
+  function unitLabel(u, v) { return UNITS[u][lang][v > 1 ? 1 : 0]; }
+
+  function fmt(v, u) {
+    if (u === "g" || u === "ml") return (v >= 100 ? Math.round(v / 5) * 5 : Math.round(v)) + " " + u;
+    return frac(v) + " " + unitLabel(u, v);
+  }
+
+  let lang = "fr";
+  try { lang = localStorage.getItem("recette-lang") || "fr"; } catch (e) {}
+  let serv = BASE;
+
+  function renderIng() {
+    const k = serv / BASE;
+    const list = document.getElementById("ingList");
+    list.innerHTML = "";
+    for (const i of ING) {
+      const li = document.createElement("li");
+      if (i.opt) li.className = "opt";
+      const left = document.createElement("span");
+      left.textContent = i.name[lang];
+      const right = document.createElement("span");
+      right.className = "qty";
+      if (i.noQty) {
+        right.textContent = i.noQty[lang];
+        right.style.fontWeight = "400";
+      } else if (i.to != null) {
+        right.textContent = frac(i.p * k) + "–" + frac(i.to * k) + " " + unitLabel(i.u, i.to * k);
+      } else {
+        right.textContent = fmt(i.p * k, i.u);
+      }
+      if (i.s != null) {
+        const m = document.createElement("span");
+        m.className = "metric";
+        m.textContent = " (" + fmt(i.s * k, i.su) + ")";
+        right.appendChild(m);
+      }
+      li.appendChild(left);
+      li.appendChild(right);
+      list.appendChild(li);
+    }
+    document.getElementById("metaServ").textContent = serv;
+    document.getElementById("serv").value = serv;
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("recette-lang", l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.title = l === "fr" ? "Plaque de bœuf, citron et fines herbes" : "Lemon-Herb Beef & Potato Bake";
+    document.querySelectorAll("[data-fr]").forEach(el => { el.textContent = el.dataset[l]; });
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+    renderIng();
+  }
+
+  function setServ(n) {
+    n = parseInt(n, 10);
+    if (isNaN(n)) return;
+    serv = Math.min(99, Math.max(1, n));
+    renderIng();
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  document.getElementById("minus").addEventListener("click", () => setServ(serv - 1));
+  document.getElementById("plus").addEventListener("click", () => setServ(serv + 1));
+  document.getElementById("reset").addEventListener("click", () => setServ(BASE));
+  document.getElementById("serv").addEventListener("change", e => setServ(e.target.value));
+
+  setLang(lang);
+</script>
+</body>
+</html>
