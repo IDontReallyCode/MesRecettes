@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brownies protéinés | Protein Brownies</title>
+<style>
+  :root {
+    --bg: #fbf6ee;
+    --card: #ffffff;
+    --ink: #2f2418;
+    --muted: #7a6a58;
+    --accent: #6b3a1f;
+    --accent-soft: #efe0d3;
+    --line: #eadfce;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .back:hover { text-decoration: underline; }
+  .lang {
+    display: inline-flex; background: var(--accent-soft);
+    border-radius: 999px; padding: 4px;
+  }
+  .lang button {
+    border: 0; background: transparent; color: var(--accent);
+    font-weight: 600; font-size: 0.95rem; padding: 6px 16px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .lang button.on { background: var(--accent); color: #fff; }
+
+  header { text-align: center; padding: 8px 0 20px; }
+  header .emoji { font-size: 2.6rem; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.3rem; margin: 4px 0 2px; letter-spacing: 0.5px;
+  }
+  .subtitle { color: var(--muted); font-style: italic; margin: 0; }
+
+  .meta {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin: 18px 0 22px;
+  }
+  .meta div {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 12px 8px; text-align: center;
+  }
+  .meta .k { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .meta .v { font-weight: 700; font-size: 1.05rem; }
+
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px;
+  }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--accent); margin: 0 0 12px; font-size: 1.35rem;
+  }
+
+  .scaler {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; background: var(--accent-soft);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .scaler label { font-weight: 600; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper button {
+    width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: var(--accent); color: #fff; font-size: 1.3rem; cursor: pointer;
+    line-height: 1;
+  }
+  .stepper input {
+    width: 56px; text-align: center; font-size: 1.1rem; font-weight: 700;
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px;
+    background: #fff; color: var(--ink);
+  }
+  .reset { background: none; border: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-size: 0.9rem; }
+
+  ul.ing { list-style: none; margin: 0; padding: 0; }
+  ul.ing li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 9px 0; border-bottom: 1px dashed var(--line);
+  }
+  ul.ing li:last-child { border-bottom: 0; }
+  .qty { font-weight: 700; white-space: nowrap; text-align: right; }
+  .metric { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .role { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps > li {
+    counter-increment: s; position: relative;
+    padding: 6px 0 12px 46px; min-height: 36px;
+  }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-title { font-weight: 700; }
+  ul.sub { margin: 6px 0 0; padding-left: 18px; }
+  ul.sub li { margin: 3px 0; }
+  .warn {
+    margin-top: 6px; background: #fff6e6; border-left: 3px solid #d99a2b;
+    padding: 6px 10px; border-radius: 6px; font-size: 0.93rem;
+  }
+
+  ul.tips { margin: 0; padding-left: 18px; }
+  ul.tips li { margin: 6px 0; }
+
+  .macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .macros div { text-align: center; background: var(--bg); border-radius: 10px; padding: 10px 4px; }
+  .macros .v { display: block; font-weight: 700; font-size: 1.15rem; }
+  .macros .k { font-size: 0.8rem; color: var(--muted); }
+  .note { color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.9rem; }
+    .macros { grid-template-columns: repeat(2, 1fr); }
+    .meta .v { font-size: 0.95rem; }
+  }
+  @media print {
+    body { background: #fff; }
+    .topbar, .scaler button, .reset { display: none; }
+    section, .meta div { border-color: #ccc; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="back" href="index.html" data-fr="← Toutes les recettes" data-en="← All recipes"></a>
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="emoji">🍫</div>
+    <h1 data-fr="Brownies protéinés" data-en="Protein Brownies"></h1>
+    <p class="subtitle" data-fr="Brookie double chocolat à la friteuse à air : dense, fondant et solide, entre le brownie et le biscuit." data-en="Double chocolate air-fried brookie: dense, fudgy and solid, a cross between a brownie and a cookie."></p>
+  </header>
+
+  <div class="meta">
+    <div><span class="k" data-fr="Portions" data-en="Servings"></span><span class="v" id="metaServ">1</span></div>
+    <div><span class="k" data-fr="Cuisson" data-en="Cook"></span><span class="v">7–9 min</span></div>
+    <div><span class="k" data-fr="Température" data-en="Temperature"></span><span class="v">150°C / 300°F</span></div>
+  </div>
+
+  <section>
+    <h2 data-fr="Ingrédients" data-en="Ingredients"></h2>
+    <div class="scaler">
+      <label for="serv" data-fr="Nombre de portions" data-en="Number of servings"></label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="-">−</button>
+        <input id="serv" type="number" min="1" max="99" value="1" inputmode="numeric">
+        <button type="button" id="plus" aria-label="+">+</button>
+      </div>
+      <button type="button" class="reset" id="reset" data-fr="Recette de base (1)" data-en="Base recipe (1)"></button>
+    </div>
+    <ul class="ing" id="ingList"></ul>
+    <p class="note" data-fr="Astuce : traiter la caséine comme la farine et le yogourt grec comme le gras. On obtient une pâte qu'on peut façonner à la main." data-en="Tip: treat the casein like flour and the Greek yogurt like the fat. You get a dough you can shape with your hands."></p>
+  </section>
+
+  <section>
+    <h2 data-fr="Préparation" data-en="Instructions"></h2>
+    <ol class="steps">
+      <li>
+        <span class="step-title" data-fr="Mélange sec." data-en="Dry mix."></span>
+        <span data-fr="Dans un petit bol, fouetter la caséine, l'Iso100, le cacao, l'édulcorant et la poudre à pâte. S'assurer qu'il ne reste aucun grumeau." data-en="In a small bowl, whisk the casein, Iso100, cacao, sweetener and baking powder. Make sure there are no lumps left."></span>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Former la pâte." data-en="Form the dough."></span>
+        <span data-fr="Ajouter le yogourt grec. Écraser le tout avec une cuillère (ou les mains). Ça semble sec au début, mais continuer à presser. On veut une texture ferme, comme de la pâte à modeler." data-en="Add the Greek yogurt. Mash it together with a spoon (or your hands). It looks dry at first, but keep pressing. You want a stiff, play-dough texture."></span>
+        <div class="warn" data-fr="Si c'est encore friable après 1 minute, ajouter l'eau ½ c. à thé à la fois. Ça ne doit PAS devenir une pâte liquide." data-en="If it's still crumbly after 1 minute, add water ½ tsp at a time. It should NOT become a liquid batter."></div>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Façonner." data-en="Shape."></span>
+        <span id="shapeText"></span>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Cuire à la friteuse à air." data-en="Air fry."></span>
+        <ul class="sub">
+          <li data-fr="Déposer un petit morceau de papier parchemin dans le panier." data-en="Place a small piece of parchment paper in the basket."></li>
+          <li data-fr="Régler à 150°C (300°F)." data-en="Set to 300°F (150°C)."></li>
+          <li data-fr="Cuire 7 à 9 minutes." data-en="Bake for 7 to 9 minutes."></li>
+        </ul>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Le test du doigt." data-en="The squish test."></span>
+        <span data-fr="À 7 minutes, presser doucement le dessus. Ça doit être ferme, mais avec un peu de souplesse." data-en="At 7 minutes, press the top gently. It should be firm but still have a little give."></span>
+      </li>
+      <li>
+        <span class="step-title" data-fr="Le repos (obligatoire)." data-en="The rest (mandatory)."></span>
+        <span data-fr="Laisser reposer 5 minutes avant de manger. La caséine doit reprendre sa structure en refroidissant pour donner une bouchée ferme et moelleuse." data-en="Let it sit for 5 minutes before eating. The casein needs to firm back up as it cools to give you a solid, chewy bite."></span>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h2 data-fr="Valeurs nutritives (par portion)" data-en="Nutrition (per serving)"></h2>
+    <div class="macros">
+      <div><span class="v">215</span><span class="k">kcal</span></div>
+      <div><span class="v" data-fr="31,5 g" data-en="31.5 g"></span><span class="k" data-fr="Protéines" data-en="Protein"></span></div>
+      <div><span class="v" data-fr="5,2 g" data-en="5.2 g"></span><span class="k" data-fr="Glucides nets" data-en="Net carbs"></span></div>
+      <div><span class="v" data-fr="1,8 g" data-en="1.8 g"></span><span class="k" data-fr="Lipides" data-en="Fat"></span></div>
+    </div>
+    <p class="note" data-fr="Sans garniture optionnelle." data-en="Without optional toppings."></p>
+  </section>
+
+  <section>
+    <h2 data-fr="Pourquoi la friteuse à air bat le micro-ondes" data-en="Why the air fryer beats the microwave"></h2>
+    <ul class="tips">
+      <li><strong data-fr="Texture :" data-en="Texture:"></strong> <span data-fr="L'air chaud circule autour de la rondelle et crée une légère croûte à l'extérieur (le côté biscuit), pendant que le yogourt grec garde l'intérieur moelleux (le côté brownie)." data-en="Hot air circulates around the puck, creating a slight skin on the outside (the cookie part) while the Greek yogurt keeps the inside moist (the brownie part)."></span></li>
+      <li><strong data-fr="Pas de fond liquide :" data-en="No liquid bottom:"></strong> <span data-fr="La chaleur est constante et vient de partout, donc pas de flaque crue au fond." data-en="The heat is constant and all-around, so no raw puddle at the bottom."></span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2 data-fr="Garnitures optionnelles" data-en="Optional toppings"></h2>
+    <p style="margin:0" data-fr="Avant la cuisson, presser sur le dessus quelques pépites de chocolat ou ½ c. à soupe de beurre d'arachide. Ajoute des calories aux valeurs ci-dessus." data-en="Before air frying, press a few chocolate chips or ½ tbsp of peanut butter into the top. Adds calories to the values above."></p>
+  </section>
+
+</div>
+
+<script>
+  const BASE = 1;
+
+  // p = primary amount (per base), u = unit; s/su = secondary (shown muted); to = upper bound for ranges
+  const ING = [
+    { role: { fr: "La « farine »", en: "The \"flour\"" },  name: { fr: "Caséine non aromatisée", en: "Unflavored casein" }, p: 20, u: "g", s: 2/3, su: "scoop" },
+    { role: { fr: "La saveur", en: "The flavor" },          name: { fr: "Iso100 chocolat", en: "Iso100 chocolate" },     p: 15, u: "g", s: 1/2, su: "scoop" },
+    { role: { fr: "Le liant", en: "The binder" },           name: { fr: "Yogourt grec 0 %", en: "0% Greek yogurt" },     p: 3, u: "tbsp", s: 45, su: "g" },
+    { role: { fr: "Le côté foncé", en: "The dark factor" }, name: { fr: "Cacao foncé en poudre", en: "Dark cacao powder" }, p: 1, u: "tbsp" },
+    { role: { fr: "Édulcorant", en: "Sweetener" },          name: { fr: "Fruit des moines / allulose (au goût)", en: "Monk fruit / allulose blend (to taste)" }, p: 1, to: 2, u: "tbsp" },
+    { role: { fr: "Levée", en: "Lift" },                    name: { fr: "Poudre à pâte", en: "Baking powder" },          p: 1/4, u: "tsp" },
+    { role: { fr: "Le secret fondant", en: "The fudge secret" }, name: { fr: "Eau (seulement si nécessaire)", en: "Water (only if needed)" }, p: 1, u: "tsp" },
+    { role: null,                                           name: { fr: "Sel de mer", en: "Sea salt" },                  p: 1, u: "pinch" }
+  ];
+
+  const UNITS = {
+    tbsp:  { fr: ["c. à soupe", "c. à soupe"], en: ["tbsp", "tbsp"] },
+    tsp:   { fr: ["c. à thé", "c. à thé"],     en: ["tsp", "tsp"] },
+    scoop: { fr: ["mesure", "mesures"],       en: ["scoop", "scoops"] },
+    pinch: { fr: ["pincée", "pincées"],       en: ["pinch", "pinches"] }
+  };
+
+  const FRACS = [[0,""],[1/8,"⅛"],[1/4,"¼"],[1/3,"⅓"],[1/2,"½"],[2/3,"⅔"],[3/4,"¾"],[1,""]];
+
+  function frac(x) {
+    let whole = Math.floor(x), rest = x - whole, best = FRACS[0];
+    for (const f of FRACS) if (Math.abs(rest - f[0]) < Math.abs(rest - best[0])) best = f;
+    if (best[0] === 1) { whole += 1; best = FRACS[0]; }
+    if (whole === 0 && best[1] === "") return "⅛";
+    return (whole ? whole + (best[1] ? " " : "") : "") + best[1];
+  }
+
+  function fmt(v, u) {
+    if (u === "g" || u === "ml") return Math.round(v) + " " + u;
+    return frac(v) + " " + UNITS[u][lang][v > 1 ? 1 : 0];
+  }
+
+  function fmtRange(a, b, u) {
+    if (b == null) return fmt(a, u);
+    return frac(a) + "–" + frac(b) + " " + UNITS[u][lang][b > 1 ? 1 : 0];
+  }
+
+  let lang = "fr";
+  try { lang = localStorage.getItem("recette-lang") || "fr"; } catch (e) {}
+  let serv = BASE;
+
+  function renderIng() {
+    const k = serv / BASE;
+    const list = document.getElementById("ingList");
+    list.innerHTML = "";
+    for (const i of ING) {
+      const li = document.createElement("li");
+      const left = document.createElement("span");
+      if (i.role) {
+        const r = document.createElement("span");
+        r.className = "role";
+        r.textContent = i.role[lang];
+        left.appendChild(r);
+      }
+      left.appendChild(document.createTextNode(i.name[lang]));
+      const right = document.createElement("span");
+      right.className = "qty";
+      right.textContent = fmtRange(i.p * k, i.to != null ? i.to * k : null, i.u);
+      if (i.s != null) {
+        const m = document.createElement("span");
+        m.className = "metric";
+        m.textContent = " (≈ " + fmt(i.s * k, i.su) + ")";
+        right.appendChild(m);
+      }
+      li.appendChild(left);
+      li.appendChild(right);
+      list.appendChild(li);
+    }
+    document.getElementById("metaServ").textContent = serv;
+    document.getElementById("serv").value = serv;
+
+    const shape = {
+      fr: "Former la pâte en une rondelle épaisse d'environ 2,5 cm (1 po).",
+      en: "Form the dough into a thick puck, about 1 inch (2.5 cm) thick."
+    };
+    const multi = {
+      fr: " Pour " + serv + " portions, former " + serv + " rondelles, une par portion.",
+      en: " For " + serv + " servings, form " + serv + " pucks, one per serving."
+    };
+    document.getElementById("shapeText").textContent = shape[lang] + (serv > 1 ? multi[lang] : "");
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("recette-lang", l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.title = l === "fr" ? "Brownies protéinés" : "Protein Brownies";
+    document.querySelectorAll("[data-fr]").forEach(el => { el.textContent = el.dataset[l]; });
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+    renderIng();
+  }
+
+  function setServ(n) {
+    n = parseInt(n, 10);
+    if (isNaN(n)) return;
+    serv = Math.min(99, Math.max(1, n));
+    renderIng();
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  document.getElementById("minus").addEventListener("click", () => setServ(serv - 1));
+  document.getElementById("plus").addEventListener("click", () => setServ(serv + 1));
+  document.getElementById("reset").addEventListener("click", () => setServ(BASE));
+  document.getElementById("serv").addEventListener("change", e => setServ(e.target.value));
+
+  setLang(lang);
+</script>
+</body>
+</html>

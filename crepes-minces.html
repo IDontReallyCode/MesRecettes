@@ -25,7 +25,9 @@
   }
   .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
 
-  .topbar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .back { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .back:hover { text-decoration: underline; }
   .lang {
     display: inline-flex; background: var(--accent-soft);
     border-radius: 999px; padding: 4px;
@@ -127,6 +129,7 @@
 <div class="wrap">
 
   <div class="topbar">
+    <a class="back" href="index.html" data-fr="← Toutes les recettes" data-en="← All recipes"></a>
     <div class="lang" role="group" aria-label="Langue / Language">
       <button type="button" data-lang="fr">FR</button>
       <button type="button" data-lang="en">EN</button>

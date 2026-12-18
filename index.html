@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes Recettes</title>
+<style>
+  :root {
+    --bg: #fbf6ee;
+    --card: #ffffff;
+    --ink: #2f2418;
+    --muted: #7a6a58;
+    --accent: #b8621b;
+    --accent-soft: #f3e3cf;
+    --line: #eadfce;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+
+  .topbar { display: flex; justify-content: flex-end; }
+  .lang { display: inline-flex; background: var(--accent-soft); border-radius: 999px; padding: 4px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--accent);
+    font-weight: 600; font-size: 0.95rem; padding: 6px 16px;
+    border-radius: 999px; cursor: pointer;
+  }
+  .lang button.on { background: var(--accent); color: #fff; }
+
+  header { text-align: center; padding: 18px 0 28px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2.6rem; margin: 0 0 4px;
+  }
+  .subtitle { color: var(--muted); font-style: italic; margin: 0; }
+
+  .grid {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  a.card {
+    display: flex; flex-direction: column;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden;
+    text-decoration: none; color: inherit;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  a.card:hover, a.card:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(80, 50, 20, 0.12);
+  }
+  .thumb {
+    height: 120px; display: flex; align-items: center; justify-content: center;
+    font-size: 3.6rem;
+  }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .body h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; margin: 0; }
+  .body p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+  .tag {
+    font-size: 0.78rem; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 999px; padding: 3px 10px; color: var(--muted);
+  }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 36px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="lang" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <header>
+    <h1 data-fr="Mes Recettes" data-en="My Recipes"></h1>
+    <p class="subtitle" data-fr="Recettes bilingues, faciles à ajuster" data-en="Bilingual recipes, easy to scale"></p>
+  </header>
+
+  <div class="grid">
+
+    <a class="card" href="crepes-minces.html">
+      <div class="thumb" style="background:#f6e6cf">🥞</div>
+      <div class="body">
+        <h2 data-fr="Crêpes minces" data-en="Thin Crêpes"></h2>
+        <p data-fr="Crêpes classiques, servies avec du sirop d'érable." data-en="Classic crêpes, served with maple syrup."></p>
+        <div class="tags">
+          <span class="tag" data-fr="4 portions" data-en="4 servings"></span>
+          <span class="tag" data-fr="Prép. 5 min" data-en="Prep 5 min"></span>
+          <span class="tag">~220 kcal</span>
+        </div>
+      </div>
+    </a>
+
+    <a class="card" href="brownies-proteines.html">
+      <div class="thumb" style="background:#ead8c8">🍫</div>
+      <div class="body">
+        <h2 data-fr="Brownies protéinés" data-en="Protein Brownies"></h2>
+        <p data-fr="Brookie double chocolat à la friteuse à air, dense et fondant." data-en="Double chocolate air-fried brookie, dense and fudgy."></p>
+        <div class="tags">
+          <span class="tag" data-fr="1 portion" data-en="1 serving"></span>
+          <span class="tag" data-fr="Cuisson 7–9 min" data-en="Cook 7–9 min"></span>
+          <span class="tag" data-fr="31,5 g protéines" data-en="31.5 g protein"></span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+
+  <footer data-fr="Fait avec amour 🧡" data-en="Made with love 🧡"></footer>
+</div>
+
+<script>
+  let lang = "fr";
+  try { lang = localStorage.getItem("recette-lang") || "fr"; } catch (e) {}
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("recette-lang", l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.title = l === "fr" ? "Mes Recettes" : "My Recipes";
+    document.querySelectorAll("[data-fr]").forEach(el => { el.textContent = el.dataset[l]; });
+    document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === l));
+  }
+
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  setLang(lang);
+</script>
+</body>
+</html>
