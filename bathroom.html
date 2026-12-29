@@ -51,7 +51,7 @@
   .tips { margin: 0; padding-left: 20px; }
   .tips li { margin-bottom: 4px; }
 
-  textarea, .add input {
+  textarea, .add input, .new input {
     width: 100%; font: inherit; color: inherit;
     background: var(--bg); border: 1px solid var(--line);
     border-radius: 10px; padding: 10px 12px;
@@ -66,6 +66,10 @@
     border: 0; border-radius: 999px; background: var(--accent); color: #fff;
   }
   .links button { background: transparent; color: var(--muted); flex: none; font-weight: 400; padding: 8px; }
+  .new { display: flex; gap: 8px; margin-top: 14px; }
+  .new input { background: var(--card); min-width: 0; }
+  .name { overflow-wrap: anywhere; min-width: 0; }
+  .inside .delete { background: transparent; color: #a5352a; font-weight: 400; margin-top: 10px; padding: 8px 0; }
   .err { color: #a5352a; margin: 0; }
   .err:empty { display: none; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -85,9 +89,15 @@
 
   <p id="warn" role="alert" hidden>This browser isn't saving changes. Try opening the page outside private mode.</p>
 
-  <main><ul class="list" id="list"></ul></main>
+  <main>
+    <ul class="list" id="list"></ul>
+    <form class="new" id="new">
+      <input id="newName" type="text" maxlength="120" placeholder="Add something else..." aria-label="New item" enterkeyhint="done">
+      <button type="submit">Add</button>
+    </form>
+  </main>
 
-  <footer>Checks, notes and links are saved on this phone, in this browser only.</footer>
+  <footer>Checks, notes, links and added items are saved on this phone, in this browser only.</footer>
 </div>
 
 <script>
@@ -144,6 +154,10 @@
     if (saved && typeof saved === "object") state = saved;
   } catch (e) {}
 
+  // Items added on this phone
+  if (!Array.isArray(state.added)) state.added = [];
+  const all = () => ITEMS.concat(state.added.map(a => ({ id: a.id, name: a.name, emoji: "🌸", tips: [], added: true })));
+
   const get = id => state[id] || (state[id] = { done: false, notes: "", links: [] });
 
   function save() {
@@ -172,10 +186,11 @@
   }
 
   function progress() {
-    const n = ITEMS.filter(i => get(i.id).done).length;
-    document.getElementById("fill").style.width = (100 * n / ITEMS.length) + "%";
+    const total = all().length;
+    const n = all().filter(i => get(i.id).done).length;
+    document.getElementById("fill").style.width = (100 * n / total) + "%";
     document.getElementById("count").textContent =
-      n === ITEMS.length ? "All done! 🎉" : n + " of " + ITEMS.length + " done";
+      n === total ? "All done! 🎉" : n + " of " + total + " done";
   }
 
   function build(item) {
@@ -194,10 +209,11 @@
 
     const summary = el("summary");
     const updateSummary = () => {
-      const bits = ["Tips"];
+      const bits = item.tips.length ? ["Tips"] : [];
       bits.push(s.notes.trim() ? "notes ✏️" : "notes");
       bits.push(s.links.length ? "links (" + s.links.length + ")" : "links");
-      summary.textContent = bits.join(", ");
+      const t = bits.join(", ");
+      summary.textContent = t[0].toUpperCase() + t.slice(1);
     };
 
     const notes = el("textarea", { value: s.notes, placeholder: "Sizes, colors, ideas..." });
@@ -232,14 +248,35 @@
     });
 
     drawLinks();
-    li.append(label, el("details", {}, summary, el("div", { className: "inside" },
-      el("ul", { className: "tips" }, ...item.tips.map(t => el("li", { textContent: t }))),
-      el("h2", { textContent: "Notes" }), notes,
-      el("h2", { textContent: "Product links" }), links, form)));
+    const inside = el("div", { className: "inside" });
+    if (item.tips.length) inside.append(el("ul", { className: "tips" }, ...item.tips.map(t => el("li", { textContent: t }))));
+    inside.append(el("h2", { textContent: "Notes" }), notes, el("h2", { textContent: "Product links" }), links, form);
+    if (item.added) {
+      const del = el("button", { type: "button", className: "delete", textContent: "Delete this item" });
+      del.addEventListener("click", () => {
+        if (!confirm('Delete "' + item.name + '" and its notes and links?')) return;
+        state.added = state.added.filter(a => a.id !== item.id);
+        delete state[item.id];
+        li.remove(); save(); progress();
+        document.getElementById("newName").focus();
+      });
+      inside.append(del);
+    }
+    li.append(label, el("details", {}, summary, inside));
     return li;
   }
 
-  document.getElementById("list").append(...ITEMS.map(build));
+  document.getElementById("list").append(...all().map(build));
+  document.getElementById("new").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("newName");
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+    state.added.push({ id: "added-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), name });
+    document.getElementById("list").append(build(all().at(-1)));
+    input.value = "";
+    save(); progress();
+  });
   progress();
 </script>
 </body>
