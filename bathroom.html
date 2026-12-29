@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bathroom Makeover</title>
+<style>
+  :root {
+    --bg: #eef6f4;
+    --card: #ffffff;
+    --ink: #213633;
+    --muted: #586e6a;
+    --accent: #24776b;
+    --accent-soft: #d5ebe6;
+    --pink: #f4b8b0;
+    --line: #cfe2dd;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 28px 16px 48px; }
+
+  header { text-align: center; padding-bottom: 22px; }
+  .tub { font-size: 3.4rem; line-height: 1.2; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; line-height: 1.15; margin: 4px 0 16px; }
+  .bar { height: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--pink); border-radius: 999px; transition: width .35s ease; }
+  .count { margin: 8px 0 0; color: var(--muted); font-weight: 600; }
+
+  #warn { background: #fff1d6; border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+
+  ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  .item.done { background: #f7fbfa; }
+  .check { display: flex; align-items: center; gap: 12px; padding: 14px 16px 4px; cursor: pointer; }
+  .check input { width: 28px; height: 28px; flex: none; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .emoji { font-size: 1.6rem; }
+  .name { font-weight: 600; font-size: 1.08rem; }
+  .done .name { text-decoration: line-through; color: var(--muted); }
+
+  summary { padding: 8px 16px 14px 56px; color: var(--accent); font-size: 0.95rem; cursor: pointer; }
+  .inside { padding: 0 16px 16px; }
+  .inside h2 { font-size: 0.95rem; margin: 14px 0 4px; }
+  .tips { margin: 0; padding-left: 20px; }
+  .tips li { margin-bottom: 4px; }
+
+  textarea, .add input {
+    width: 100%; font: inherit; color: inherit;
+    background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 76px; resize: vertical; display: block; }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links li { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .links a { color: var(--accent); overflow-wrap: anywhere; min-width: 0; padding: 8px 0; }
+  .add { display: grid; gap: 8px; margin-top: 4px; }
+  button {
+    font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; cursor: pointer;
+    border: 0; border-radius: 999px; background: var(--accent); color: #fff;
+  }
+  .links button { background: transparent; color: var(--muted); flex: none; font-weight: 400; padding: 8px; }
+  .err { color: #a5352a; margin: 0; }
+  .err:empty { display: none; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  footer { text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 28px; }
+  @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tub" aria-hidden="true">🛁</div>
+    <h1>Bathroom Makeover</h1>
+    <div class="bar" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </header>
+
+  <p id="warn" role="alert" hidden>This browser isn't saving changes. Try opening the page outside private mode.</p>
+
+  <main><ul class="list" id="list"></ul></main>
+
+  <footer>Checks, notes and links are saved on this phone, in this browser only.</footer>
+</div>
+
+<script>
+  // To add an item, copy a block and give it a new id. Keep existing ids: saved data uses them.
+  const ITEMS = [
+    { id: "fan", emoji: "🌀", name: "Ceiling fan", tips: [
+      "Exhaust fan: about 1 CFM per square foot, 50 CFM minimum",
+      "Quiet means 1.0 sone or less",
+      "Measure the ceiling hole and duct before buying",
+      "Fan with blades: must be damp-rated"
+    ]},
+    { id: "tp-holder", emoji: "🧻", name: "Recessed toilet paper holder", tips: [
+      "Check the wall opening size it needs",
+      "Look for studs and pipes before cutting",
+      "Make sure big rolls fit",
+      "Match the finish to the faucet"
+    ]},
+    { id: "sand-walls", emoji: "🎨", name: "Sand the painted walls", tips: [
+      "Home built before 1978? Test for lead paint before sanding",
+      "120 to 150 grit for bumps and drips, then 220 to smooth",
+      "Wear a dust mask and seal off the doorway",
+      "Wipe off all the dust before primer"
+    ]},
+    { id: "closet-doors", emoji: "🚪", name: "Figure out how to cover the wall closet doors", tips: [
+      "Ideas: curtain, paint, trim, or peel-and-stick wallpaper",
+      "Measure the width and height first",
+      "Pick something that handles humidity",
+      "Check that the doors still open freely"
+    ]},
+    { id: "electrical", emoji: "🔌", name: "Plugs, light switches and covers", tips: [
+      "Bathroom plugs need GFCI protection",
+      "Count how many switches and plugs share each cover",
+      "Choose a style: classic toggle or flat rocker",
+      "Turn off the breaker before swapping anything"
+    ]},
+    { id: "vanity-hardware", emoji: "✨", name: "Hardware for vanity", tips: [
+      "Count the knobs and pulls you need",
+      "For pulls, measure between the centers of the two screw holes",
+      "Match or complement the faucet finish",
+      "Check the screw length against the door thickness"
+    ]},
+    { id: "vanity-doors", emoji: "🪞", name: "Vanity doors", tips: [
+      "Decide: repaint or replace",
+      "Measure the height, width and thickness of each door",
+      "Note whether doors sit over the frame or inside it",
+      "Take a photo of the hinges to match them"
+    ]}
+  ];
+
+  const KEY = "bathroom-list-v1";
+  let state = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    if (saved && typeof saved === "object") state = saved;
+  } catch (e) {}
+
+  const get = id => state[id] || (state[id] = { done: false, notes: "", links: [] });
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      document.getElementById("warn").hidden = true;
+    } catch (e) {
+      document.getElementById("warn").hidden = false;
+    }
+  }
+
+  function el(tag, props, ...kids) {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids);
+    return n;
+  }
+
+  function cleanUrl(text) {
+    let t = text.trim();
+    if (!t) return null;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(t)) t = "https://" + t;
+    try {
+      const u = new URL(t);
+      return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u : null;
+    } catch (e) { return null; }
+  }
+
+  function progress() {
+    const n = ITEMS.filter(i => get(i.id).done).length;
+    document.getElementById("fill").style.width = (100 * n / ITEMS.length) + "%";
+    document.getElementById("count").textContent =
+      n === ITEMS.length ? "All done! 🎉" : n + " of " + ITEMS.length + " done";
+  }
+
+  function build(item) {
+    const s = get(item.id);
+    const li = el("li", { className: "item" + (s.done ? " done" : "") });
+
+    const box = el("input", { type: "checkbox", checked: s.done });
+    box.addEventListener("change", () => {
+      s.done = box.checked;
+      li.classList.toggle("done", s.done);
+      save(); progress();
+    });
+    const emoji = el("span", { className: "emoji", textContent: item.emoji });
+    emoji.setAttribute("aria-hidden", "true");
+    const label = el("label", { className: "check" }, box, emoji, el("span", { className: "name", textContent: item.name }));
+
+    const summary = el("summary");
+    const updateSummary = () => {
+      const bits = ["Tips"];
+      bits.push(s.notes.trim() ? "notes ✏️" : "notes");
+      bits.push(s.links.length ? "links (" + s.links.length + ")" : "links");
+      summary.textContent = bits.join(", ");
+    };
+
+    const notes = el("textarea", { value: s.notes, placeholder: "Sizes, colors, ideas..." });
+    notes.setAttribute("aria-label", "Notes for " + item.name);
+    notes.addEventListener("input", () => { s.notes = notes.value; save(); updateSummary(); });
+
+    const links = el("ul", { className: "links" });
+    const drawLinks = () => {
+      links.replaceChildren(...s.links.map((l, i) => {
+        const rm = el("button", { type: "button", textContent: "Remove" });
+        rm.setAttribute("aria-label", "Remove " + l.name);
+        rm.addEventListener("click", () => { s.links.splice(i, 1); save(); drawLinks(); });
+        return el("li", {}, el("a", { href: l.url, target: "_blank", rel: "noopener noreferrer", textContent: l.name }), rm);
+      }));
+      updateSummary();
+    };
+
+    const url = el("input", { type: "text", inputMode: "url", autocapitalize: "off", placeholder: "Paste a product link" });
+    url.setAttribute("aria-label", "Product link for " + item.name);
+    const nick = el("input", { type: "text", placeholder: "Name (optional)" });
+    nick.setAttribute("aria-label", "Link name");
+    const err = el("p", { className: "err" });
+    err.setAttribute("role", "alert");
+    const form = el("form", { className: "add", noValidate: true }, url, nick, err, el("button", { type: "submit", textContent: "Add link" }));
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const u = cleanUrl(url.value);
+      if (!u) { err.textContent = "That doesn't look like a web link. Paste the full address."; url.focus(); return; }
+      err.textContent = "";
+      s.links.push({ url: u.href, name: nick.value.trim() || u.hostname.replace(/^www\./, "") });
+      form.reset(); save(); drawLinks();
+    });
+
+    drawLinks();
+    li.append(label, el("details", {}, summary, el("div", { className: "inside" },
+      el("ul", { className: "tips" }, ...item.tips.map(t => el("li", { textContent: t }))),
+      el("h2", { textContent: "Notes" }), notes,
+      el("h2", { textContent: "Product links" }), links, form)));
+    return li;
+  }
+
+  document.getElementById("list").append(...ITEMS.map(build));
+  progress();
+</script>
+</body>
+</html>
