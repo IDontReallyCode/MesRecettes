@@ -1,0 +1,7 @@
+{
+	// Publishes the recipes to recipes.pascalletourneau.com through Cloudflare.
+	// The name must match the project name in the Cloudflare dashboard.
+	"name": "recipes",
+	"compatibility_date": "2026-12-01",
+	"assets": { "directory": "." }
+}
