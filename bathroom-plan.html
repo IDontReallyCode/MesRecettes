@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Bathroom work order</title>
+<style>
+  :root {
+    --bg: #f3f4f5; --row: #ffffff; --ink: #1d2226; --muted: #5d666d;
+    --line: #d5d9dc; --accent: #1f5f8b; --on-accent: #ffffff; --danger: #a3302a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181a; --row: #1f2326; --ink: #e8ebed; --muted: #a0a9af;
+      --line: #363c40; --accent: #7db8de; --on-accent: #10212d; --danger: #f0938c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 12px 56px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px 12px; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  #count { margin: 0; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #warn { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--danger); border-radius: 6px; color: var(--danger); }
+
+  ol { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--row); }
+  li { background: var(--row); border-bottom: 1px solid var(--line); }
+  li:first-child { border-radius: 8px 8px 0 0; }
+  li:last-child { border-bottom: 0; border-radius: 0 0 8px 8px; }
+  li.dragging { position: relative; z-index: 1; outline: 2px solid var(--accent); border-radius: 4px; }
+  .row { display: flex; align-items: stretch; min-height: 50px; }
+  .check { display: flex; align-items: center; padding: 0 4px 0 12px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .open { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; text-align: left; padding: 10px 6px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+  .num { color: var(--muted); font-size: .85rem; min-width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }
+  .words { min-width: 0; overflow-wrap: anywhere; }
+  .preview { display: block; color: var(--muted); font-size: .88rem; white-space: pre-line; }
+  .preview:empty, li.expanded .preview { display: none; }
+  li.done .text { text-decoration: line-through; color: var(--muted); }
+  .handle { flex: none; width: 48px; display: grid; place-items: center; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .dragging .handle { cursor: grabbing; }
+
+  .panel { padding: 2px 12px 14px 46px; }
+  .panel label { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; }
+  textarea, select, .add input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
+  textarea { display: block; width: 100%; min-height: 76px; resize: vertical; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .tools label { margin: 0; display: flex; align-items: center; gap: 6px; }
+  .tools button, .tools select { min-height: 42px; }
+  .tools button { font: inherit; color: var(--danger); background: none; border: 0; padding: 8px; margin-left: auto; cursor: pointer; }
+  .add { display: flex; gap: 8px; margin-top: 12px; }
+  .add input { flex: 1; min-width: 0; background: var(--row); }
+  .add button { font: inherit; font-weight: 600; min-height: 46px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  footer { color: var(--muted); font-size: .85rem; padding: 16px 4px 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Bathroom work order</h1><p id="count"></p></header>
+  <p id="warn" role="alert" hidden>Changes are not being saved in this browser. Try opening the page outside private mode.</p>
+  <main>
+    <ol id="list"></ol>
+    <form class="add" id="add">
+      <input id="newText" type="text" maxlength="200" placeholder="Add a step" aria-label="Add a step" enterkeyhint="done">
+      <button type="submit">Add</button>
+    </form>
+  </main>
+  <footer>Tap a step to comment or move it. Drag the lines on the right to reorder. Saved in this browser only.</footer>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+
+<script>
+  // Starting list. Steps added here later also appear on lists already in use. Never reuse an id.
+  const SEED = [
+    ["fan", "Install new fan, new exhaust, pipe, and new exhaust exit in soffit"],
+    ["closet-design", "Closet design"],
+    ["speakers", "Remove speakers, patch, plaster, prime, paint"],
+    ["shower-ceiling", "Shower ceiling: sanding, primer, paint"],
+    ["texture", "Texture on wall"],
+    ["primer", "Primer"],
+    ["ceiling", "Paint ceiling"],
+    ["floor-prep", "Vacuum, clean floor + Schluter primer"],
+    ["ditra", "PS Ditra-Heat"],
+    ["wire-test", "Ditra wire: test"],
+    ["wire-install", "Ditra wire: install"],
+    ["tiles", "Floor tiles"],
+    ["grout", "Grout on floor"],
+    ["paint-walls", "Paint walls to match"],
+    ["paint-vanities", "Paint vanities"],
+    ["closet-install", "Closet install"],
+    ["closet-lights", "Closet lights"],
+    ["closet-frames", "Closet door frames"],
+    ["vanities", "Install vanities"],
+    ["sink", "Install sink"],
+    ["sink-plumbing", "Sink plumbing"],
+    ["vanity-lights", "New vanity lights"],
+    ["mirrors", "Mirrors"],
+    ["shower-fixture", "Shower fixture: install + test"],
+    ["shower-door", "Shower door"],
+    ["toilet", "Toilet install"],
+    ["bidet", "Bidet install"],
+    ["baseboard", "Baseboard"],
+    ["vent", "Vent install"],
+    ["vanity-doors", "Vanity doors: install new hardware"],
+    ["vanity-drawers", "Vanity drawers: new hardware"],
+    ["closet-doors", "Closet doors install"],
+    ["pantry-doors", "Pantry doors"]
+  ];
+  const KEY = "bathroom-plan-v1";
+  const $ = id => document.getElementById(id);
+  const list = $("list");
+  let items = [], known = [], openId = null;
+
+  function load() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    items = s && Array.isArray(s.items) ? s.items : [];
+    known = s && Array.isArray(s.known) ? s.known : [];
+    SEED.forEach(([id, text], i) => {
+      if (known.includes(id)) return;
+      const before = i ? items.findIndex(x => x.id === SEED[i - 1][0]) : -1;
+      items.splice(i && before < 0 ? items.length : before + 1, 0, { id, text, done: false, note: "" });
+      known.push(id);
+    });
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ items, known })); $("warn").hidden = true; }
+    catch (e) { $("warn").hidden = false; }
+  }
+  function el(tag, props, ...kids) {
+    const n = Object.assign(document.createElement(tag), props);
+    n.append(...kids);
+    return n;
+  }
+  function count() {
+    $("count").textContent = items.filter(i => i.done).length + " of " + items.length + " done";
+  }
+  function renumber() {
+    [...list.children].forEach((li, i) => { li.querySelector(".num").textContent = i + 1; });
+  }
+
+  function row(item) {
+    const li = el("li", { className: item.done ? "done" : "" });
+    li.dataset.id = item.id;
+    const box = el("input", { type: "checkbox", checked: item.done });
+    box.setAttribute("aria-label", "Done: " + item.text);
+    box.addEventListener("change", () => {
+      item.done = box.checked;
+      li.classList.toggle("done", item.done);
+      save(); count();
+    });
+    const preview = el("span", { className: "preview", textContent: item.note });
+    const open = el("button", { type: "button", className: "open" },
+      el("span", { className: "num" }),
+      el("span", { className: "words" }, el("span", { className: "text", textContent: item.text }), preview));
+    open.setAttribute("aria-expanded", "false");
+    open.addEventListener("click", () => {
+      const was = openId;
+      closePanel();
+      if (was !== item.id) openPanel(li, item, preview);
+    });
+    const handle = el("span", { className: "handle" });
+    handle.setAttribute("aria-hidden", "true");
+    handle.innerHTML = '<svg width="20" height="14" viewBox="0 0 20 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2h16M2 7h16M2 12h16"/></svg>';
+    handle.addEventListener("pointerdown", e => startDrag(e, li, handle));
+    li.append(el("div", { className: "row" }, el("label", { className: "check" }, box), open, handle));
+    return li;
+  }
+
+  function closePanel() {
+    const li = list.querySelector(".expanded");
+    openId = null;
+    if (!li) return;
+    li.classList.remove("expanded");
+    li.querySelector(".open").setAttribute("aria-expanded", "false");
+    li.querySelector(".panel").remove();
+  }
+  function openPanel(li, item, preview) {
+    openId = item.id;
+    li.classList.add("expanded");
+    li.querySelector(".open").setAttribute("aria-expanded", "true");
+    const note = el("textarea", { value: item.note, id: "note" });
+    note.addEventListener("input", () => { item.note = note.value; preview.textContent = item.note.trim(); save(); });
+    const pos = el("select", {}, ...items.map((_, i) => el("option", { value: i, textContent: i + 1 })));
+    pos.value = items.indexOf(item);
+    pos.addEventListener("change", () => {
+      const to = Number(pos.value);
+      items.splice(items.indexOf(item), 1);
+      items.splice(to, 0, item);
+      save(); closePanel(); draw();
+      const moved = list.children[to];
+      moved.scrollIntoView({ block: "center" });
+      moved.querySelector(".open").focus({ preventScroll: true });
+      $("live").textContent = item.text + " moved to " + (to + 1);
+    });
+    const del = el("button", { type: "button", textContent: "Delete" });
+    del.addEventListener("click", () => {
+      if (!confirm('Delete "' + item.text + '" and its comment?')) return;
+      items.splice(items.indexOf(item), 1);
+      save(); closePanel(); draw();
+    });
+    li.append(el("div", { className: "panel" },
+      el("label", { htmlFor: "note", textContent: "Comment" }), note,
+      el("div", { className: "tools" }, el("label", {}, "Move to", pos), del)));
+  }
+
+  function startDrag(e, li, handle) {
+    if (e.button) return;
+    e.preventDefault();
+    closePanel();
+    handle.setPointerCapture(e.pointerId);
+    li.classList.add("dragging");
+    let y = e.clientY, on = true;
+    const grab = y - li.getBoundingClientRect().top;
+    // Move the neighbors, not the dragged row: moving it would end the touch.
+    const place = () => {
+      li.style.transform = "";
+      let prev = li.previousElementSibling, next;
+      const top = () => y - grab, h = li.offsetHeight;
+      while (prev && top() < prev.getBoundingClientRect().top + prev.offsetHeight / 2) { li.after(prev); prev = li.previousElementSibling; }
+      next = li.nextElementSibling;
+      while (next && top() + h > next.getBoundingClientRect().top + next.offsetHeight / 2) { li.before(next); next = li.nextElementSibling; }
+      li.style.transform = "translateY(" + (top() - li.getBoundingClientRect().top) + "px)";
+    };
+    const tick = () => {
+      if (!on) return;
+      const edge = 80, h = innerHeight;
+      const by = y < edge ? y - edge : y > h - edge ? y - (h - edge) : 0;
+      if (by) { scrollBy(0, Math.max(-14, Math.min(14, by / 5))); place(); }
+      requestAnimationFrame(tick);
+    };
+    const move = ev => { y = ev.clientY; place(); };
+    const end = () => {
+      if (!on) return;
+      on = false;
+      handle.removeEventListener("pointermove", move);
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => handle.removeEventListener(t, end));
+      li.classList.remove("dragging");
+      li.style.transform = "";
+      const order = [...list.children].map(n => n.dataset.id);
+      items.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      save(); renumber();
+    };
+    handle.addEventListener("pointermove", move);
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => handle.addEventListener(t, end));
+    requestAnimationFrame(tick);
+  }
+
+  function draw() { list.replaceChildren(...items.map(row)); renumber(); count(); }
+
+  $("add").addEventListener("submit", e => {
+    e.preventDefault();
+    const text = $("newText").value.trim();
+    if (!text) { $("newText").focus(); return; }
+    items.push({ id: "own-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), text, done: false, note: "" });
+    $("newText").value = "";
+    save(); closePanel(); draw();
+  });
+  // Keep two open tabs in step
+  addEventListener("storage", e => { if (e.key === KEY) { closePanel(); load(); draw(); } });
+
+  load(); draw();
+</script>
+</body>
+</html>

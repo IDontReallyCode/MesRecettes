@@ -6,3 +6,4 @@ wrangler.jsonc
 .assetsignore
 # Stays on GitHub Pages only, for now
 bathroom.html
+bathroom-plan.html
