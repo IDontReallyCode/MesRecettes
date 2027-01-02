@@ -7,3 +7,5 @@ wrangler.jsonc
 # Stays on GitHub Pages only, for now
 bathroom.html
 bathroom-plan.html
+# Its own Cloudflare project
+bathroom-plan

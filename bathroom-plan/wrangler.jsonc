@@ -1,0 +1,13 @@
+{
+	// Shared bathroom work order. A separate Cloudflare project from the recipes.
+	// The name must match the project name in the Cloudflare dashboard.
+	// In Cloudflare, this project's root directory is /bathroom-plan.
+	"name": "bathroom-plan",
+	"main": "worker.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	// The list lives in this database, inside the app. Renaming or removing it deletes the data.
+	"durable_objects": { "bindings": [{ "name": "LIST", "class_name": "WorkOrder" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["WorkOrder"] }]
+}
